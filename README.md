@@ -7,29 +7,61 @@ Vim plugin for moving lines in normal and visual mode.
 If you use vim-plug add Plug to your config
 `Plug 'krcs/vim-movelines'`
 
-Or just copy `movelines.vim` into `~/.vim/plugin` or `$HOME/vimfiles/plugin` directory.
+Or just copy `plugin/MoveLines.vim` into `~/.vim/plugin` or `$HOME/vimfiles/plugin` directory.
 
-For normal mode call `MoveLineNormal(direction)`.
-For virtual mode call `MoveLinesVisual(direcion)`.
+### Mappings
 
-`direction` - Up,Down,Left,Right, words or only first letter.
+The plugin doesn't map any keys itself. Map the `<Plug>` mappings to the keys you like,
+I am using Alt+[hjkl]:
 
-In the .vimrc file insert following lines to map keys,
-I am using Alt+[cursor key]:
+```vim
+nmap <A-k> <Plug>(MoveLineUp)
+nmap <A-j> <Plug>(MoveLineDown)
+nmap <A-h> <Plug>(MoveLineLeft)
+nmap <A-l> <Plug>(MoveLineRight)
 
+xmap <A-k> <Plug>(MoveLinesUp)
+xmap <A-j> <Plug>(MoveLinesDown)
+xmap <A-h> <Plug>(MoveLinesLeft)
+xmap <A-l> <Plug>(MoveLinesRight)
 ```
-nnoremap <silent> <A-k> :call MoveLineNormal("u")<CR>
-nnoremap <silent> <A-j> :call MoveLineNormal("d")<CR>
-nnoremap <silent> <A-h> :call MoveLineNormal("l")<CR>
-nnoremap <silent> <A-l> :call MoveLineNormal("r")<CR>
+
+In Neovim with Lua:
+
+```lua
+vim.keymap.set('n', '<A-k>', '<Plug>(MoveLineUp)')
+vim.keymap.set('n', '<A-j>', '<Plug>(MoveLineDown)')
+vim.keymap.set('n', '<A-h>', '<Plug>(MoveLineLeft)')
+vim.keymap.set('n', '<A-l>', '<Plug>(MoveLineRight)')
+
+vim.keymap.set('x', '<A-k>', '<Plug>(MoveLinesUp)')
+vim.keymap.set('x', '<A-j>', '<Plug>(MoveLinesDown)')
+vim.keymap.set('x', '<A-h>', '<Plug>(MoveLinesLeft)')
+vim.keymap.set('x', '<A-l>', '<Plug>(MoveLinesRight)')
 ```
 
-```
-xnoremap <silent> <A-k> :call MoveLinesVisual("Up")<CR>
-xnoremap <silent> <A-h> :call MoveLinesVisual("left")<CR>
-xnoremap <silent> <A-l> :call MoveLinesVisual("Right")<CR>
-xnoremap <silent> <A-j> :call MoveLinesVisual("down")<CR>
-```
+A count moves further, e.g. `3<A-j>` moves the line 3 lines down.
+
+### Behaviour
+
+* **Normal mode:** up/down moves the current line, the cursor goes with it.
+  Right inserts a space before the cursor and left removes whitespace before the cursor,
+  so the text from the cursor onwards moves sideways. Left never deletes anything but whitespace.
+* **Visual mode:** up/down moves the selected lines, and they stay selected so you can
+  keep moving them. Right indents the lines by a space (blank lines stay empty),
+  left removes one leading whitespace character.
+* Registers are never touched, your own mappings don't interfere,
+  and each move is a single undo step.
+
+### Functions
+
+The mappings call these functions, which you can also call yourself:
+
+* `MoveLineNormal(direction [, count])`
+* `MoveLinesVisual(direction [, count])`, with a range, e.g. `:'<,'>call MoveLinesVisual("d")`
+
+`direction` is Up, Down, Left or Right: the word or only its first letter, in any case.
+`count` defaults to the count typed before the mapping.
 
 ### Examples
 
