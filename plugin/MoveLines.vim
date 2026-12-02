@@ -82,9 +82,9 @@ function! MoveLineNormal(direction)
     endif
 
     if direction ==? "u"
-        move .-2<CR>
+        move .-2
     elseif direction ==? "d"
-        move .+1<CR>
+        move .+1
     endif
 
     call cursor(swapRowNumber, currentColnumber)
